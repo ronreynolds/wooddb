@@ -48,3 +48,21 @@ dependencies {
 tasks.withType<Test> {
     useJUnitPlatform()
 }
+
+interface InjectedExecOps {
+    @get:javax.inject.Inject val execOps: ExecOperations
+}
+
+tasks.register<Copy>("deployWeb") {
+    description = "copies files from web directory to local html/woods directory"
+    from("web")
+    into("/var/www/html/woods")
+    doNotTrackState("Destination is a system directory with unrelated files")
+
+    val injected = objects.newInstance<InjectedExecOps>()
+    doLast {
+        injected.execOps.exec {
+            commandLine("ln", "-sf", "wood-import-list.php", "/var/www/html/woods/index.php")
+        }
+    }
+}
