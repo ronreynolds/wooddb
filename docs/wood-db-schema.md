@@ -174,7 +174,7 @@ speciesUse {
     blob    compoundKey PK "(speciesId, categoryId)"
 }
 
-subgroup import-etl 
+subgraph import-etl 
     import_status { 
         int         yamlId PK, FK "foreign key (yamlId) references wood_yaml_import(id) on delete cascade"
         int         speciesId FK "foreign key (speciesId) references species(id) on delete set null"
