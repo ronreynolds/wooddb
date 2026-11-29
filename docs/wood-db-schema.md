@@ -164,36 +164,36 @@ image {
 }
 
 useCategory {
-    int id PK
-    varchar(100) categoryName UK "INDEX idxCategoryName (categoryName)"
+    int             id PK
+    varchar(100)    categoryName UK "INDEX idxCategoryName (categoryName)"
 }
 
 speciesUse { 
-    int speciesId FK "foreign key (speciesid) references species(id) on delete cascade"
-    int categoryId FK "foreign key (categoryid) references usecategories(id) on delete cascade"
-    compound_key pk PK "(speciesId, categoryId)"
+    int     speciesId FK "foreign key (speciesid) references species(id) on delete cascade"
+    int     categoryId FK "foreign key (categoryid) references usecategories(id) on delete cascade"
+    blob    pk PK "(speciesId, categoryId)"
 }
 
 subgroup import-etl 
     import_status { 
-        int yamlId PK, FK "foreign key (yamlId) references wood_yaml_import(id) on delete cascade"
-        int speciesId FK "foreign key (speciesId) references species(id) on delete set null"
-        int speciesId 
-        enum status "indexed; 'pending', 'processing', 'complete', 'skipped', 'needs_review'"
-        text errorMessage
-        timestamp reviewedAt
+        int         yamlId PK, FK "foreign key (yamlId) references wood_yaml_import(id) on delete cascade"
+        int         speciesId FK "foreign key (speciesId) references species(id) on delete set null"
+        int         speciesId 
+        enum        status "indexed; 'pending', 'processing', 'complete', 'skipped', 'needs_review'"
+        text        errorMessage
+        timestamp   reviewedAt
         varchar(50) reviewedBy
     }
     
     etl_state {
-        int id PK
+        int         id PK
         varchar(64) batchName "index idx_batch (batchName)"
-        enum status "'initialized', 'parsing', 'normalizing', 'inserting', 'complete', 'failed'"
-        int rowsProcessed 
-        int rowsTotal
-        timestamp startedAt
-        timestamp completedAt
-        text errorLog
+        enum        status "'initialized', 'parsing', 'normalizing', 'inserting', 'complete', 'failed'"
+        int         rowsProcessed 
+        int         rowsTotal
+        timestamp   startedAt
+        timestamp   completedAt
+        text        errorLog
     }
 end
 ```
