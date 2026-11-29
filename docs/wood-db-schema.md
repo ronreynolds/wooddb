@@ -1,5 +1,7 @@
 ```mermaid
 erDiagram
+direction TB
+
 subgraph import
     wood_yaml_import {
         int             id PK
@@ -197,6 +199,7 @@ subgraph import-etl
     }
 end
 ```
+[Mermaid ER Doc](https://mermaid.js.org/syntax/entityRelationshipDiagram.html)
 ```
 -- TODO - create derivative tables with better normalization
 -- e.g.,
