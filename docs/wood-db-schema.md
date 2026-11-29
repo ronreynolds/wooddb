@@ -44,12 +44,37 @@ subgraph import
         varchar(1000)   notes
         boolean         processed               "default false"
     }
+    
+    subgraph etl
+    import_status {
+        int         yamlId PK, FK "foreign key (yamlId) references wood_yaml_import(id) on delete cascade"
+        int         speciesId FK "foreign key (speciesId) references species(id) on delete set null"
+        int         speciesId
+        enum        status "indexed; 'pending', 'processing', 'complete', 'skipped', 'needs_review'"
+        text        errorMessage
+        timestamp   reviewedAt
+        varchar(50) reviewedBy
+    }
+    wood_yaml_import ||--|| import_status: "yamlId"
+
+    etl_state {
+        int         id PK
+        varchar(64) batchName "index idx_batch (batchName)"
+        enum        status "'initialized', 'parsing', 'normalizing', 'inserting', 'complete', 'failed'"
+        int         rowsProcessed
+        int         rowsTotal
+        timestamp   startedAt
+        timestamp   completedAt
+        text        errorLog
+    }
+    end
 end
 
 species {
     int id PK
     varchar(100) binomial UK "lower-case"
 }
+import_status ||--|| species: "speciesId"
 
 speciesMetadata {
     int speciesId PK, FK "foreign key (speciesId) references species(id) on delete cascade"
@@ -69,6 +94,7 @@ speciesMetadata {
     text comments
     varchar(512) sourceUrl
 }
+species ||--|| speciesMetadata: "speciesId"
 
 speciesName {
     int             id PK
@@ -77,6 +103,7 @@ speciesName {
     enum            type "common, trade, botanical, synonym, group"
     tinyint         ordinal "0 = most common, 1 = second, etc."
 }
+species ||--|{ speciesName: "speciesId"
 
 speciesMaterialProperty {
     int     speciesId PK, FK "foreign key (speciesId) references species(id) on delete cascade"
@@ -107,6 +134,7 @@ speciesMaterialProperty {
     
     text    odorDescription
 }
+species ||--|| speciesMaterialProperty: "speciesId"
 
 speciesFeature {
     int     speciesId PK, FK "foreign key (speciesid) references species(id) on delete cascade"
@@ -125,6 +153,7 @@ speciesFeature {
     text    grainProse
     text    odorProse
 }
+species ||--|| speciesFeature: "speciesId"
 
 speciesGrainProperty { 
     int     speciesId PK, FK "foreign key (speciesid) references species(id) on delete cascade"
@@ -139,6 +168,7 @@ speciesGrainProperty {
     enum    parenchymaType "'apotracheal', 'paratracheal', 'banded', 'diffuse', 'unknown'"
     enum    rayWidth "'fine', 'medium', 'coarse', 'variable'"
     enum    rayHeight "'fine', 'medium', 'coarse', 'variable'"
+    enum    rayStory "..."
 
     boolean hasResinCanals
     enum    resinCanalType "'axial', 'radial', 'both'"
@@ -148,6 +178,7 @@ speciesGrainProperty {
     text    endgrainDescription
     text    grainDescription
 }
+species ||--|| speciesGrainProperty: "speciesId"
 
 speciesReference {
     int             id PK
@@ -157,47 +188,28 @@ speciesReference {
     varchar(255)    title
     varchar(255)    notes
 }
+species ||--|{ speciesReference: "speciesId"
 
-image {
+speciesImage {
     int             id PK
     int             speciesId FK "foreign key (speciesId) references species(id) on delete cascade"
     varchar(512)    sourceUrl
     varchar(512)    filePath
 }
+species ||--|{ speciesImage: "speciesId"
 
 useCategory {
     int             id PK
     varchar(100)    categoryName UK "INDEX idxCategoryName (categoryName)"
 }
-
 speciesUse { 
     int     speciesId FK "foreign key (speciesid) references species(id) on delete cascade"
     int     categoryId FK "foreign key (categoryid) references usecategories(id) on delete cascade"
     blob    compoundKey PK "(speciesId, categoryId)"
 }
+speciesUse }o--|| useCategory: "categoryId"
+species ||--|{ speciesUse: "speciesId"
 
-subgraph import-etl 
-    import_status { 
-        int         yamlId PK, FK "foreign key (yamlId) references wood_yaml_import(id) on delete cascade"
-        int         speciesId FK "foreign key (speciesId) references species(id) on delete set null"
-        int         speciesId 
-        enum        status "indexed; 'pending', 'processing', 'complete', 'skipped', 'needs_review'"
-        text        errorMessage
-        timestamp   reviewedAt
-        varchar(50) reviewedBy
-    }
-    
-    etl_state {
-        int         id PK
-        varchar(64) batchName "index idx_batch (batchName)"
-        enum        status "'initialized', 'parsing', 'normalizing', 'inserting', 'complete', 'failed'"
-        int         rowsProcessed 
-        int         rowsTotal
-        timestamp   startedAt
-        timestamp   completedAt
-        text        errorLog
-    }
-end
 ```
 [Mermaid ER Doc](https://mermaid.js.org/syntax/entityRelationshipDiagram.html)
 ```
