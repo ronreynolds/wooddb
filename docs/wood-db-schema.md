@@ -171,7 +171,7 @@ useCategory {
 speciesUse { 
     int     speciesId FK "foreign key (speciesid) references species(id) on delete cascade"
     int     categoryId FK "foreign key (categoryid) references usecategories(id) on delete cascade"
-    blob    pk PK "(speciesId, categoryId)"
+    blob    compoundKey PK "(speciesId, categoryId)"
 }
 
 subgroup import-etl 
