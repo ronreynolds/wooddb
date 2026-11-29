@@ -48,8 +48,8 @@ $result = $mysqli->query($sql);
         ?>
             <tr>
                 <td><a href="wood-import-detail.php?id=<?=$id?>" target="_blank"><?=$id?></a></td>
-                <td><span class="binomial"><?=$binomial?> (<?=$latinBinomial?>)</span></a></td>
-                <td><?=$commonName?>(<code><?=$commonNamesJson?></code>)</td>
+                <td><span class="binomial"><?=$binomial?><br/><?=$latinBinomial?></span></a></td>
+                <td><?=$commonName?><br/><code><?=$commonNamesJson?></code></td>
                 <td><?=$specificGravity?></td>
                 <td><?=$jankaHardness?></td>
                 <td><?=$porosity?></td>
