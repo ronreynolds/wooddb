@@ -77,33 +77,33 @@ speciesName {
 }
 
 speciesMaterialProperty {
-    int             speciesId PK, FK "foreign key (speciesId) references species(id) on delete cascade"
-    decimal(8, 2)   densityMin "kg/m³"
-    decimal(8, 2)   densityMax
-    decimal(6,4)    specificGravBasicMin
-    decimal(6,4)    specificGravBasicMax
-    decimal(6,4)    specificGrav12MCMin 
-    decimal(6,4)    specificGrav12MCMax
+    int     speciesId PK, FK "foreign key (speciesId) references species(id) on delete cascade"
+    decimal densityMin "kg/m³"
+    decimal densityMax
+    decimal specificGravBasicMin
+    decimal specificGravBasicMax
+    decimal specificGrav12MCMin 
+    decimal specificGrav12MCMax
 
-    decimal(10, 0)  jankaMin "kN"
-    decimal(10, 0)  jankaMax
-    decimal(10, 2)  ruptureModMin  
-    decimal(10, 2)  ruptureModMax
-    decimal(10, 2)  elasticModMin "mPa"
-    decimal(10, 2)  elasticModMax
-    decimal(10, 2)  crushStrengthMin "mPa"
-    decimal(10, 2)  crushStrengthMax
+    decimal jankaMin "kN"
+    decimal jankaMax
+    decimal ruptureModMin  
+    decimal ruptureModMax
+    decimal elasticModMin "mPa"
+    decimal elasticModMax
+    decimal crushStrengthMin "mPa"
+    decimal crushStrengthMax
     
-    decimal(5, 2)   shrinkRadialMin "%" 
-    decimal(5, 2)   shrinkRadialMax  
-    decimal(5, 2)   shrinkTangentMin 
-    decimal(5, 2)   shrinkTangentMax 
-    decimal(5, 2)   shrinkTotalMin   
-    decimal(5, 2)   shrinkTotalMax   
-    decimal(5, 2)   tangRadRatioMin  
-    decimal(5, 2)   tangRadRatioMax  
+    decimal shrinkRadialMin "%" 
+    decimal shrinkRadialMax  
+    decimal shrinkTangentMin 
+    decimal shrinkTangentMax 
+    decimal shrinkTotalMin   
+    decimal shrinkTotalMax   
+    decimal tangRadRatioMin  
+    decimal tangRadRatioMax  
     
-    text            odorDescription
+    text    odorDescription
 }
 
 speciesFeature {
