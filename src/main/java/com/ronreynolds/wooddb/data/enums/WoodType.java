@@ -1,6 +1,7 @@
 package com.ronreynolds.wooddb.data.enums;
 
 public enum WoodType {
-    Softwood,   // Vessels abscent
-    Hardwood,   // Vessels present
+    softwood,   // Vessels abscent
+    hardwood,   // Vessels present
+    monocot,    // bamboo, palm, etc
 }
