@@ -42,26 +42,26 @@ subgraph import
         varchar(1000)   rays                    
         varchar(1000)   lookalikes              
         varchar(1000)   notes
-        bool         processed               "default false"
+        bool            processed               "default false"
     }
     
     subgraph etl
     import_status {
-        int         yamlId PK, FK "foreign key (yamlId) references wood_yaml_import(id) on delete cascade"
-        int         speciesId FK "foreign key (speciesId) references species(id) on delete set null"
+        int         yamlId PK, FK "references wood_yaml_import(id) on delete cascade"
+        int         speciesId FK "references species(speciesId) on delete set null"
         int         speciesId
-        enum        status "indexed; 'pending', 'processing', 'complete', 'skipped', 'needs_review'"
+        enum        status "indexed; pending, processing, complete, skipped, needs_review"
         text        errorMessage
     }
     wood_yaml_import ||--|| import_status: "yamlId"
 
-    etl_state {
-        int         etlStateId PK
+    etl_batch_state {
+        int         batchRunId PK "auto_increment"
         varchar(64) batchName "index idx_batch (batchName)"
         enum?       status "initialized, parsing, normalizing, inserting, complete, failed"
-        int?        rowsProcessed
-        int?        rowsTotal
-        timestamp?  startedAt
+        int         rowsProcessed "default 0"
+        int         rowsTotal "default 0"
+        timestamp   startedAt "default current_timestamp"
         timestamp?  completedAt
         text?       errorLog
     }
@@ -69,13 +69,13 @@ subgraph import
 end
 
 species {
-    int speciesId PK
+    int speciesId PK "auto_increment"
     varchar(100) binomial UK "lower-case"
 }
 import_status ||--|| species: "speciesId"
 
-speciesMetadata {
-    int     speciesId PK, FK "foreign key (speciesId) references species(speciesId) on delete cascade"
+species_metadata {
+    int     speciesId PK, FK "references species(speciesId) on delete cascade"
     text?   rotResistance
     text?   workability
     text?   allergiesAndToxicity
@@ -83,19 +83,19 @@ speciesMetadata {
     text?   sustainability
     text?   comments
 }
-species ||--|| speciesMetadata: "speciesId"
+species ||--|| species_metadata: "speciesId"
 
-speciesName {
+species_mame {
     int             speciesNameId PK
-    int             speciesId FK "foreign key (speciesId) references species(speciesId) on delete cascade"
+    int             speciesId FK "references species(speciesId) on delete cascade"
     varchar(100)    name "lower-case"
     enum?           type "common, trade, botanical, synonym, group"
     tinyint         ordinal "0 = most common, 1 = second, etc."
 }
-species ||--|{ speciesName: "speciesId"
+species ||--|{ species_name: "speciesId"
 
-speciesMaterialProperty {
-    int         speciesId PK, FK "foreign key (speciesId) references species(speciesId) on delete cascade"
+species_material_property {
+    int         speciesId PK, FK "references species(speciesId) on delete cascade"
     decimal?    densityMin "kg/m³"
     decimal?    densityMax
     decimal?    specificGravBasicMin
@@ -123,10 +123,10 @@ speciesMaterialProperty {
     
     text?       odorDescription
 }
-species ||--|| speciesMaterialProperty: "speciesId"
+species ||--|| species_material_property: "speciesId"
 
-speciesFeature {
-    int     speciesId PK, FK "foreign key (speciesid) references species(speciesId) on delete cascade"
+species_feature {
+    int     speciesId PK, FK "references species(speciesId) on delete cascade"
     enum?   heartwoodColorCategory "'pale', 'yellow', 'golden', 'orange', 'red', 'brown', 'dark_brown', 'purple', 'black', 'green', 'blue', 'multi_colored', 'streaked'"
     text?   sapwoodColorCategory "'white', 'pale', 'yellow', 'brown'"
     bool?   sapwoodDistinctFromHeartwood
@@ -147,10 +147,10 @@ speciesFeature {
     text?   grainProse
     text?   odorProse
 }
-species ||--|| speciesFeature: "speciesId"
+species ||--|| species_feature: "speciesId"
 
-speciesGrainProperty { 
-    int     speciesId PK, FK "foreign key (speciesid) references species(speciesId) on delete cascade"
+species_grain_property { 
+    int     speciesId PK, FK "references species(speciesId) on delete cascade"
 
     enum?   ringPorosity "indexed; 'ring_porous', 'semi_ring_porous', 'diffuse_porous', 'vesselless'"
     enum?   vesselArrangement "indexed; exclusively_solitary, 'tangential_band', 'radial_multiseriate', 'diffuse', 'cluster', 'variable', 'chain', 'dendritic', 'diagonal_radial', 'radial_multiple', 'solitary_and_radial_multiple', 'random'"
@@ -179,25 +179,25 @@ speciesGrainProperty {
     text?   endgrainDescription
     text?   grainDescription
 }
-species ||--|| speciesGrainProperty: "speciesId"
+species ||--|| species_grain_property: "speciesId"
 
-speciesReference {
+species_reference {
     desc            ription "stores external (URL) references to/for this species"
     int             referenceId PK
-    int             speciesId FK "foreign key (speciesId) references species(speciesId) on delete cascade"
+    int             speciesId FK "references species(speciesId) on delete cascade"
     enum            source "wood_database, hobbit_house, got_wood"
     varchar(512)    url
     varchar(255)?   title "title of page; easier to grok than the URL most likely"
     varchar(255)?   notes "personal notes on the page"
 }
-species ||--|{ speciesReference: "speciesId"
+species ||--|{ species_reference: "speciesId"
 
-speciesImage {
-    int     speciesId FK "foreign key (speciesId) references species(id) on delete cascade"
-    int     imageId FK "foreign key (imageId) references image(imageId) on delete cascade"
+species_image {
+    int     speciesId FK "references species(id) on delete cascade"
+    int     imageId FK "references image(imageId) on delete cascade"
     blob    compoundKey PK "(speciesId, imageId)"
 }
-species ||--o{ speciesImage: "speciesId"
+species ||--o{ species_image: "speciesId"
 
 image {
     int             imageId PK
@@ -207,19 +207,19 @@ image {
     int             sizeBytes
     datetime?       lastFetched "null if it hasn't been fetched yet"
 }
-speciesImage }|--|| image: "imageId"
+species_image }|--|| image: "imageId"
 
-useCategory {
+use_category {
     int             categoryId PK
     varchar(100)    categoryName UK "INDEX idxCategoryName (categoryName)"
 }
-speciesUse { 
-    int     speciesId FK "foreign key (speciesid) references species(id) on delete cascade"
-    int     categoryId FK "foreign key (categoryid) references useCategory(categoryId) on delete cascade"
+species_use { 
+    int     speciesId FK "references species(id) on delete cascade"
+    int     categoryId FK "references use_category(categoryId) on delete cascade"
     blob    compoundKey PK "(speciesId, categoryId)"
 }
-speciesUse }o--|| useCategory: "categoryId"
-species ||--|{ speciesUse: "speciesId"
+species_use }o--|| use_category: "categoryId"
+species ||--|{ species_use: "speciesId"
 
 subgraph WIP
     taxon {
