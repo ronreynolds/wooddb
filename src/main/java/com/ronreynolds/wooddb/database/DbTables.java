@@ -3,7 +3,8 @@ package com.ronreynolds.wooddb.database;
 import com.ronreynolds.util.commandline.CommandLines;
 import com.ronreynolds.util.jackson.ObjectMappers;
 import com.ronreynolds.util.string.Latin1;
-import com.ronreynolds.wooddb.data.CombinedWoodData;
+import com.ronreynolds.wooddb.data.insidewood.InsideWoodRecord;
+import com.ronreynolds.wooddb.data.wooddatabase.CombinedWoodData;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
@@ -128,6 +129,43 @@ public class DbTables {
                         .add();
             }
     );
+
+    public static final TableMetadata<InsideWoodRecord> insideWoodImport = new TableMetadata<>(
+            "insidewood_import",
+            List.of("importId", "woodType", "taxon", "insidewoodUrl", "importDate", "processed"),
+            (batch, model) -> {
+                batch.bind("woodType", model.type())
+                        .bind("taxon", model.taxon())
+                        .bind("insidewoodUrl", model.link())
+                        .add();
+            });
+    /*
+    create table if not exists insidewood_import (
+    importId int auto_increment primary key,
+    woodType enum('Modern Hardwood', 'Modern Softwood') not null,
+    taxon varchar(1000) unique comment 'family binomial authority [common-name*] [synonym*]; indexed (pseudo-PK)',
+    insidewoodUrl varchar(500),
+    importDate datetime default current_timestamp,
+    processed boolean default false,
+    index idx_taxon (taxon)
+);
+
+create table if not exists iawa_feature (
+    featureId int auto_increment primary key,
+    woodType enum('Modern Hardwood', 'Modern Softwood') not null default 'Modern Hardwood',
+    featureNumber int not null comment 'IAWA feature number (not PK because of woodType)',
+    featureDescription text not null,
+    unique key compoundKey (featureNumber, woodType)
+);
+
+create table if not exists insidewood_import_feature (
+    importId int not null,
+    featureId int not null,
+    primary key (importId, featureId),
+    foreign key (importId) references insidewood_import(importId) on delete cascade,
+    foreign key (featureId) references iawa_feature(featureId) on delete cascade
+);
+     */
 
     private static Integer length(final CharSequence cs) {
         return cs == null ? null : cs.length();
