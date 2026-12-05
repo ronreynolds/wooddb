@@ -179,6 +179,10 @@ public class CommandLines {
         }
     }
 
+    public static Optional<String> getOptional(String key) {
+        return Optional.ofNullable(getOrDefault(key, null));
+    }
+
     public static <T> T getOrDefault(String key, Function<String, ? extends T> converter, Supplier<? extends T> def) {
         return getOrDefault(threadArgMap.get(), key, converter, def);
     }
