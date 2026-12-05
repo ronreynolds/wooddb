@@ -47,6 +47,7 @@ create table if not exists wood_yaml_import (
     -- bookkeeping
     processed               boolean not null default false comment 'set to true after import completed'
 );
+rename table wood_yaml_import to wooddatabase_import;
 
 --drop table species;
 create table if not exists species (
@@ -66,12 +67,13 @@ create table if not exists import_status (
     foreign key (speciesId) references species(speciesId) on delete set null,
     index idx_status (status, yamlId)
 );
+rename table import_status to wooddatabase_import_status;
 
 --drop table etl_batch_state;
 -- Workflow State Table (for your ETL engine)
 create table if not exists etl_batch_state (
     batchRunId int auto_increment primary key,
-    batchName varchar(64) not null,
+    batchName varchar(64) not null comment 'identifies the source (wooddatabase, insidewood, hobbithouse, etc.) and the type of ETL (import, normalize, etc.)',
     status enum('initialized', 'parsing', 'normalizing', 'inserting', 'complete', 'failed'),
     rowsProcessed int default 0,
     rowsTotal int default 0,
@@ -80,4 +82,32 @@ create table if not exists etl_batch_state (
     errorLog text,
 
     index idx_batch (batchName)
+);
+
+create table if not exists insidewood_import (
+    importId int auto_increment primary key,
+    woodType enum('Modern Hardwood', 'Modern Softwood') not null,
+    taxon varchar(1000) unique comment 'family binomial authority [common-name*] [synonym*]; indexed (pseudo-PK)',
+    insidewoodUrl varchar(500),
+    importDate datetime default current_timestamp,
+    processed boolean default false,
+    index idx_taxon (taxon)
+);
+
+create table if not exists iawa_feature (
+    featureId int auto_increment primary key,
+    woodType enum('Modern Hardwood', 'Modern Softwood') not null default 'Modern Hardwood',
+    featureNumber int not null comment 'IAWA feature number (not PK because of woodType)',
+    featureDescription text not null,
+    unique key compoundKey (featureNumber, woodType)
+);
+
+--drop table insidewood_import_feature;
+create table if not exists insidewood_import_feature (
+    importId int not null,
+    featureId int not null,
+    status enum ('present', 'varies', 'unknown') not null,
+    primary key (importId, featureId),
+    foreign key (importId) references insidewood_import(importId) on delete cascade,
+    foreign key (featureId) references iawa_feature(featureId) on delete cascade
 );
