@@ -1,6 +1,6 @@
 package com.ronreynolds.wooddb.generator;
 
-import com.ronreynolds.wooddb.data.CombinedWoodData;
+import com.ronreynolds.wooddb.data.wooddatabase.CombinedWoodData;
 import j2html.Config;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
