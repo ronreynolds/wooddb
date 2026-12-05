@@ -2,8 +2,8 @@
 erDiagram
 direction TB
 
-subgraph import
-    wood_yaml_import {
+subgraph wooddatabase
+    wooddatabase_import {
         int             id PK
         varchar(500)    latinBinomial           "YAML map key (but not unique)"
         datetime        importDate              "default current_timestamp"
@@ -44,28 +44,66 @@ subgraph import
         varchar(1000)   notes
         bool            processed               "default false"
     }
-    
-    subgraph etl
-    import_status {
-        int         yamlId PK, FK "references wood_yaml_import(id) on delete cascade"
+
+    wooddatabase_import_status {
+        int         yamlId PK, FK "references wooddatabase_import(id) on delete cascade"
         int         speciesId FK "references species(speciesId) on delete set null"
         int         speciesId
         enum        status "indexed; pending, processing, complete, skipped, needs_review"
         text        errorMessage
     }
-    wood_yaml_import ||--|| import_status: "yamlId"
+    wooddatabase_import ||--|| wooddatabase_import_status: "yamlId"
+end
 
-    etl_batch_state {
-        int         batchRunId PK "auto_increment"
-        varchar(64) batchName "index idx_batch (batchName)"
-        enum?       status "initialized, parsing, normalizing, inserting, complete, failed"
-        int         rowsProcessed "default 0"
-        int         rowsTotal "default 0"
-        timestamp   startedAt "default current_timestamp"
-        timestamp?  completedAt
-        text?       errorLog
+subgraph insidewood 
+    insidewood_import {
+        int             importId PK "auto_increment"
+        enum            woodType "Modern Hardwood, Modern Softwood"
+        varchar(1000)   taxon UK "family binomial authority [common-name*] [synonym*]; indexed"
+        varchar(500)    insidewoodUrl
+        datetime        importDate "default current_timestamp"
+        bool            processed "default false"
     }
-    end
+
+    insidewood_import_feature {
+        int     importId FK "references insidewood_import(id) on delete cascade"
+        int     featureId FK "references iawa_feature(id) on delete cascade"
+        enum    status "present, varies, unknown"
+        binary  compoundKey PK "(importId, featureId)"
+    }
+    insidewood_import ||--o{ insidewood_import_feature: "importId"
+    insidewood_import_feature  }|--||  iawa_feature: "featureId"
+    
+    iawa_feature {
+        int     featureId PK "auto_increment; easier to reference than featureNumber + woodType"
+        enum    woodType "Modern Hardwood, Modern Softwood; default: Modern Hardwood" 
+        int     featureNumber "IAWA feature number"
+        text    featureDescription
+        binary  compoundKey UK "(featureNumber, woodType)"
+    }
+    
+    insidewood_import_status {
+        int         importId PK, FK "references insidewood_import(id) on delete cascade"
+        int         speciesId FK "references species(speciesId) on delete set null"
+        int         speciesId
+        enum        status "indexed; pending, processing, complete, skipped, needs_review"
+        text        errorMessage
+    }
+    insidewood_import ||--|| insidewood_import_status: "importId"
+end
+
+subgraph etl
+etl_batch_state {
+    int             batchRunId PK "auto_increment"
+    varchar(64)     batchName "index idx_batch (batchName); e.g. 'wooddatabase-import', 'hobbithouse-normalize', 'insidewood-import'"
+    varchar(200)    batchDescription "description of the records processed in this batch"
+    enum?           status "initialized, parsing, normalizing, inserting, complete, failed"
+    int             rowsProcessed "default 0"
+    int             rowsTotal "default 0"
+    timestamp       startedAt "default current_timestamp"
+    timestamp?      completedAt
+    text?           errorLog
+}
 end
 
 species {
@@ -85,61 +123,58 @@ species_metadata {
 }
 species ||--|| species_metadata: "speciesId"
 
-species_mame {
+species_name {
     int             speciesNameId PK
     int             speciesId FK "references species(speciesId) on delete cascade"
     varchar(100)    name "lower-case"
     enum?           type "common, trade, botanical, synonym, group"
     tinyint         ordinal "0 = most common, 1 = second, etc."
 }
-species ||--|{ species_name: "speciesId"
+species }|--|{ species_name: "speciesId"
 
 species_material_property {
-    int         speciesId PK, FK "references species(speciesId) on delete cascade"
-    decimal?    densityMin "kg/m³"
-    decimal?    densityMax
-    decimal?    specificGravBasicMin
-    decimal?    specificGravBasicMax
-    decimal?    specificGrav12MCMin 
-    decimal?    specificGrav12MCMax
+    int     speciesId PK, FK "references species(speciesId) on delete cascade"
+    
+    float?  densityMin "kg/m³"
+    float?  densityMax
+    float?  specificGravBasicMin
+    float?  specificGravBasicMax
+    float?  specificGrav12MCMin 
+    float?  specificGrav12MCMax
 
-    decimal?    jankaMin "kN"
-    decimal?    jankaMax
-    decimal?    ruptureModMin  
-    decimal?    ruptureModMax
-    decimal?    elasticModMin "mPa"
-    decimal?    elasticModMax
-    decimal?    crushStrengthMin "mPa"
-    decimal?    crushStrengthMax
+    float?  jankaMin "kN"
+    float?  jankaMax
+    float?  ruptureModMin  
+    float?  ruptureModMax
+    float?  elasticModMin "mPa"
+    float?  elasticModMax
+    float?  crushStrengthMin "mPa"
+    float?  crushStrengthMax
     
-    decimal?    shrinkRadialMin "%" 
-    decimal?    shrinkRadialMax  
-    decimal?    shrinkTangentMin 
-    decimal?    shrinkTangentMax 
-    decimal?    shrinkTotalMin   
-    decimal?    shrinkTotalMax   
-    decimal?    tangRadRatioMin  
-    decimal?    tangRadRatioMax  
-    
-    text?       odorDescription
+    float?  shrinkRadialMin "%" 
+    float?  shrinkRadialMax  
+    float?  shrinkTangentMin 
+    float?  shrinkTangentMax 
+    float?  shrinkTotalMin   
+    float?  shrinkTotalMax   
+    float?  tangRadRatioMin  
+    float?  tangRadRatioMax  
 }
 species ||--|| species_material_property: "speciesId"
 
 species_feature {
     int     speciesId PK, FK "references species(speciesId) on delete cascade"
+    
+    enum    woodType "hardwood, softwood, monocot"
     enum?   heartwoodColorCategory "'pale', 'yellow', 'golden', 'orange', 'red', 'brown', 'dark_brown', 'purple', 'black', 'green', 'blue', 'multi_colored', 'streaked'"
     text?   sapwoodColorCategory "'white', 'pale', 'yellow', 'brown'"
     bool?   sapwoodDistinctFromHeartwood
-
-    bool?   hasHighLuster
-    bool?   hasFiguredGrain "curly, quilted, burl, etc."
-    bool?   hasRayFleck
-    
+ 
     enum?   grainDirection "'straight', 'wavy', 'interlocked', 'irregular'"
     enum?   textureQuality "'fine', 'medium', 'coarse', 'uniform'"
 
     bool?   hasDistinctOdor
-    text?   odorQuality "'mild', 'pungent', 'unpleasant', 'sweet', 'fruity'"
+    text?   odorQuality "mild, pungent, unpleasant, sweet, fruity"
 
     text?   uvFluorescence "null if none; otherwise a semi-objective color/region description"
     
@@ -149,53 +184,75 @@ species_feature {
 }
 species ||--|| species_feature: "speciesId"
 
-species_grain_property { 
+species_endgrain_property { 
     int     speciesId PK, FK "references species(speciesId) on delete cascade"
 
     enum?   ringPorosity "indexed; 'ring_porous', 'semi_ring_porous', 'diffuse_porous', 'vesselless'"
-    enum?   vesselArrangement "indexed; exclusively_solitary, 'tangential_band', 'radial_multiseriate', 'diffuse', 'cluster', 'variable', 'chain', 'dendritic', 'diagonal_radial', 'radial_multiple', 'solitary_and_radial_multiple', 'random'"
-    enum?   vesselSize "'small', 'medium', 'large', 'very_large'"
+    enum?   primaryVesselArrangement "indexed; exclusively_solitary, tangential_band, radial_multiseriate, diffuse, cluster, variable, chain, dendritic, diagonal_radial, radial_multiple, solitary_and_radial_multiple, random"
+    enum?   secondaryVesselArrangement "indexed; exclusively_solitary, tangential_band, radial_multiseriate, diffuse, cluster, variable, chain, dendritic, diagonal_radial, radial_multiple, solitary_and_radial_multiple, random"
+
+    enum?   earlyVesselSize "'small', 'medium', 'large', 'very_large'"
+    enum?   lateVesselSize "'small', 'medium', 'large', 'very_large'"
     enum?   vesselFrequency "'very_few', 'few', 'moderate', 'many', 'very_many'"
-    enum?   vesselContents "'dark_deposits', 'light_deposits', 'reddish_deposits', 'reddish_brown_deposits', 'tyloses', 'none'"
+    bool?   hasVesselContents
+    enum?   vesselContentColor "dark, light, reddish, reddish_brown, tyloses (white/grey?)"
 
     bool?   hasChristmasTrees "paratracheal parenchyma, vasicentric-triangular"
     enum?   parenchymaType "'apotracheal', 'paratracheal', 'banded', 'diffuse'"
-    enum?   parenchyma "'diffuse_in_aggregates', 'vasicentric', 'winged', 'lozenge', 'confluent', 'unilateral', 'banded', 'marginal', 'reticulate', 'scalariform'"
+    set?    parenchyma "'diffuse_in_aggregates', 'vasicentric', 'winged', 'lozenge', 'confluent', 'unilateral', 'banded', 'marginal', 'reticulate', 'scalariform'"
 
-    bool?   hasInterlockedGrain
-
-    enum?   rayWidth "narrow, medium, wide, very_wide, variable"
-    bool?   aggregateRaysPresent
-    bool?   nodedRaysPresent
-    enum?   rayHeight "fine, medium, coarse, variable"
+    set?    rayWidth "narrow, medium, wide, very_wide"
+    enum?   secondaryRayWidth "narrow, medium, wide, very_wide"
     enum?   raySpacing "close, normal, wide"
-    enum?   rayStory "non_storied, coarse, medium, fine"
+    
+    bool?   aggregateRaysPresent "clusters of many narrow rays that appear as one"
+    bool?   nodedRaysPresent "rays that swell (have nodes) at each annual ring boundary"
 
-    bool?   hasResinCanals "true for many softwoods; false for all hardwoods"
-    enum?   resinCanalType "axial, radial, axial_and_radial"
-    enum?   rayVisibility "invisible, faint, visible, prominent"
+    bool?   hasAxialResinCanals "that can be seen on the axial face"
+    bool?   hasRadialResinCanals "that can be seen on the axial face"
     enum?   latewoodContrast "none, gradual, abrupt"
 
-    text?   endgrainDescription
+    text?   porosityProse
+    text?   arrangementProse
+    text?   vesselProse
+    text?   rayProse
+    text?   parenchymaProse
+    text?   endgrainProse
+}
+species ||--|| species_endgrain_property: "speciesId"
+
+species_sidegrain_property {
+    int     speciesId PK, FK "references species(speciesId) on delete cascade"
+
+    bool?   hasInterlockedGrain
+    bool?   hasRayFleck
+    bool?   hasFiguredGrain
+    bool?   hasHighLuster
+    bool?   hasAxialResinCanals "that can be seen on the tangential face"
+    bool?   hasRadialResinCanals "that can be seen on the tangential face"
+    
+    enum?   rayVisibility "invisible, faint, visible, prominent"
+    enum?   rayHeight "fine, medium, coarse, variable"
+    enum?   rayStory "non_storied, coarse, medium, fine"
+
     text?   grainDescription
 }
-species ||--|| species_grain_property: "speciesId"
+species ||--|| species_sidegrain_property: "speciesId"
 
-species_reference {
-    desc            ription "stores external (URL) references to/for this species"
-    int             referenceId PK
+species_resource {
+    int             referenceId PK "table stores external (URL) references to/for a species"
     int             speciesId FK "references species(speciesId) on delete cascade"
     enum            source "wood_database, hobbit_house, got_wood"
     varchar(512)    url
     varchar(255)?   title "title of page; easier to grok than the URL most likely"
     varchar(255)?   notes "personal notes on the page"
 }
-species ||--|{ species_reference: "speciesId"
+species ||--|{ species_resource: "speciesId"
 
 species_image {
     int     speciesId FK "references species(id) on delete cascade"
     int     imageId FK "references image(imageId) on delete cascade"
-    blob    compoundKey PK "(speciesId, imageId)"
+    binary  compoundKey PK "(speciesId, imageId)"
 }
 species ||--o{ species_image: "speciesId"
 
@@ -216,7 +273,7 @@ use_category {
 species_use { 
     int     speciesId FK "references species(id) on delete cascade"
     int     categoryId FK "references use_category(categoryId) on delete cascade"
-    blob    compoundKey PK "(speciesId, categoryId)"
+    binary  compoundKey PK "(speciesId, categoryId)"
 }
 species_use }o--|| use_category: "categoryId"
 species ||--|{ species_use: "speciesId"
