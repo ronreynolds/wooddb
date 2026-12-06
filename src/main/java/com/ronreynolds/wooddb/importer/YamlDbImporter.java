@@ -1,14 +1,17 @@
 package com.ronreynolds.wooddb.importer;
 
 import com.ronreynolds.util.commandline.CommandLines;
+import com.ronreynolds.util.jdbi.JdbiUtils;
 import com.ronreynolds.wooddb.data.wooddatabase.CombinedWoodData;
-import com.ronreynolds.wooddb.database.DbTables;
+import com.ronreynolds.wooddb.database.wooddatabase.DbTables;
 import lombok.extern.slf4j.Slf4j;
 import org.jdbi.v3.core.Jdbi;
 import org.jdbi.v3.core.statement.PreparedBatch;
 
 import java.io.File;
 import java.io.IOException;
+
+import static com.ronreynolds.wooddb.database.wooddatabase.DbTables.woodYamlImport;
 
 /**
  * imports the combined-wood-data YAML file into a database table for subsequent processing into a relational schema
@@ -47,34 +50,18 @@ public class YamlDbImporter {
         log.info("connected to database");
 
         if (truncateBeforeImport) {
-            log.info("truncating {} table before import", DbTables.woodYamlImport.tableName());
-            jdbi.useHandle(handle -> handle.execute("truncate table " + DbTables.woodYamlImport.tableName()));
+            log.info("truncating {} table before import", woodYamlImport.tableName());
+            jdbi.useHandle(handle -> handle.execute("truncate table " + woodYamlImport.tableName()));
         }
 
-        jdbi.useHandle(handle -> {
-            // use replace-into to avoid duplicate key errors if we re-run the import
-            PreparedBatch batch     = DbTables.woodYamlImport.prepareBatchInsert(handle);
-            int           batchSize = 0;
-            for (CombinedWoodData item : woodDataList) {
-                log.info("adding {} to batch", item.scientificName());
-                DbTables.woodYamlImport.bindToBatch(batch, item);
-                if (++batchSize == maxBatchSize) {
-                    log.info("inserting batch of {}", batch.size());
-                    try {
-                        batch.execute();
-                    } catch (Exception sex) {
-                        // logging item here is misleading; it's part of a batch that failed and not necessarily the cause
-                        log.error("failure: {}", sex, sex);
-                        throw sex;  // leave it fatal
-                    }
-                    batchSize = 0;
-                }
-            }
-            if (batchSize > 0) {
-                log.info("inserting final batch of {}", batch.size());
-                batch.execute();
-            }
-        });
+        try {
+            jdbi.useHandle(handle -> {
+                JdbiUtils.batchThis(handle, woodYamlImport::prepareBatchInsert, woodDataList, woodYamlImport::bindToBatch,
+                        null, maxBatchSize);
+            });
+        } catch (Exception ex) {
+            log.error("JDBI failure - {}", ex, ex);
+        }
     }
 }
 /*
@@ -91,6 +78,7 @@ When you move on to breaking those staging rows into reference tables and enums:
 • Wrap Each Record in a Transaction.
 Use jdbi.useTransaction(handle -> { ... }) per staging row so that if a lookup or foreign-key insert fails halfway through,
 that row rolls back cleanly and stays marked processed = FALSE.
+
 • Use INSERT IGNORE or ON DUPLICATE KEY UPDATE for Lookup Tables.
 For reference tables, insert the lookup value and fetch its ID in one clean helper method before inserting the main entity row.
 
