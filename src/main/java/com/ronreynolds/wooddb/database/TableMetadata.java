@@ -7,17 +7,27 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 
-public record TableMetadata<Model>(String tableName, List<String> columnNames, BiConsumer<PreparedBatch, Model> bindFunction) {
+public record TableMetadata<Model>(String tableName, List<String> insertColumnNames, BiConsumer<PreparedBatch, Model> bindFunction) {
+    /**
+     * generate the insert-into batch query for this type
+     * @param handle JDBI connection handle
+     * @return the batch created/modified to insert a record of the Model type
+     */
     public PreparedBatch prepareBatchInsert(Handle handle) {
         return handle.prepareBatch(
-                "insert into " + tableName + " (" + String.join(",", columnNames) + ")" +
-                        "values (" + columnNames.stream().map(name -> ":" + name).collect(Collectors.joining(",")) + ")"
+                "insert into " + tableName + " (" + String.join(",", insertColumnNames) + ")" +
+                        "values (" + insertColumnNames.stream().map(name -> ":" + name).collect(Collectors.joining(",")) + ")"
         );
     }
+    /**
+     * generate the replace-into batch query for this type
+     * @param handle JDBI connection handle
+     * @return the batch created/modified to overwrite a record of the Model type
+     */
     public PreparedBatch prepareBatchReplace(Handle handle) {
         return handle.prepareBatch(
-                "replace into " + tableName + " (" + String.join(",", columnNames) + ")" +
-                        "values (" + columnNames.stream().map(name -> ":" + name).collect(Collectors.joining(",")) + ")"
+                "replace into " + tableName + " (" + String.join(",", insertColumnNames) + ")" +
+                        "values (" + insertColumnNames.stream().map(name -> ":" + name).collect(Collectors.joining(",")) + ")"
         );
     }
 
