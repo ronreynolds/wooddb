@@ -1,4 +1,4 @@
-package com.ronreynolds.wooddb.extractor.wooddatabase;
+package com.ronreynolds.wooddb.htmlextractor.wooddatabase;
 
 import com.ronreynolds.wooddb.data.wooddatabase.BasicWoodData;
 import com.ronreynolds.wooddb.data.wooddatabase.CombinedWoodData;
