@@ -1,4 +1,4 @@
-package com.ronreynolds.wooddb.importer;
+package com.ronreynolds.wooddb.dataimporter;
 
 import com.google.common.base.Preconditions;
 import com.google.common.io.Files;
