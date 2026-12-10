@@ -1,4 +1,4 @@
-package com.ronreynolds.wooddb.extractor.hobbithouse;
+package com.ronreynolds.wooddb.htmlextractor.hobbithouse;
 
 import lombok.extern.slf4j.Slf4j;
 import org.jsoup.Jsoup;
