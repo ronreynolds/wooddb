@@ -1,12 +1,10 @@
-package com.ronreynolds.wooddb.importer;
+package com.ronreynolds.wooddb.dataimporter;
 
 import com.ronreynolds.util.commandline.CommandLines;
 import com.ronreynolds.util.jdbi.JdbiUtils;
 import com.ronreynolds.wooddb.data.wooddatabase.CombinedWoodData;
-import com.ronreynolds.wooddb.database.wooddatabase.DbTables;
 import lombok.extern.slf4j.Slf4j;
 import org.jdbi.v3.core.Jdbi;
-import org.jdbi.v3.core.statement.PreparedBatch;
 
 import java.io.File;
 import java.io.IOException;
@@ -17,7 +15,7 @@ import static com.ronreynolds.wooddb.database.wooddatabase.DbTables.woodYamlImpo
  * imports the combined-wood-data YAML file into a database table for subsequent processing into a relational schema
  */
 @Slf4j
-public class YamlDbImporter {
+public class WoodDatabaseImporter {
     private static final String COMBINED_WOOD_DATA = "combined-wood-data.yaml";
     private static final int    DEFAULT_BATCH_SIZE = 1;
 
@@ -64,24 +62,3 @@ public class YamlDbImporter {
         }
     }
 }
-/*
-In Phase 2, JDBI automatically maps rows from your staging table into Java records and returns auto-generated primary keys
-(executeAndReturnGeneratedKeys()) when populating reference tables.
-• Convert YAML to JSON Before Storing.
-MariaDB does not have a native YAML column type, but it has built-in JSON functions (JSON_VALUE, JSON_EXTRACT).
-Converting each YAML item into a JSON string in Java (using Jackson's YAMLMapper and ObjectMapper) before inserting lets you query
-nested fields directly in SQL later if you realize you missed a field during the initial import.
-
-Step 3: Phase 2 Schema Normalization Tips
-
-When you move on to breaking those staging rows into reference tables and enums:
-• Wrap Each Record in a Transaction.
-Use jdbi.useTransaction(handle -> { ... }) per staging row so that if a lookup or foreign-key insert fails halfway through,
-that row rolls back cleanly and stays marked processed = FALSE.
-
-• Use INSERT IGNORE or ON DUPLICATE KEY UPDATE for Lookup Tables.
-For reference tables, insert the lookup value and fetch its ID in one clean helper method before inserting the main entity row.
-
-Would you like to see a quick Maven/Gradle dependency snippet for JDBI + Jackson YAML, or an
-example of how to cleanly handle reference-table ID lookups inside a JDBI transaction?
- */
