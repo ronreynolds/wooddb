@@ -1,4 +1,4 @@
-package com.ronreynolds.wooddb.importer;
+package com.ronreynolds.wooddb.dataimporter;
 
 import com.ronreynolds.wooddb.data.wooddatabase.CombinedWoodData;
 import lombok.extern.slf4j.Slf4j;
