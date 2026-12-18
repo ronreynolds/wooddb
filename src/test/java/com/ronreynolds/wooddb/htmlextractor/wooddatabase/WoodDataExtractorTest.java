@@ -16,8 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 @Slf4j
 class WoodDataExtractorTest {
     private static final String        TEST_URL       = "https://www.wood-database.com/afrormosia/";
-    private static final String        TEST_FILE_PATH =
-            "src/main/resources/source-sites/wood-database/wood-pages/afrormosia.html";
+    private static final String        TEST_FILE_PATH = "data/source-sites/wood-database/wood-pages/afrormosia.html";
     private static final String        TEST_HTML      = assertDoesNotThrow(() -> Files.readString(Path.of(TEST_FILE_PATH)));
     private static final BasicWoodData BASIC_DATA     = assertDoesNotThrow(() -> BasicWoodData.loadYaml("""
             pageUrl: "https://www.wood-database.com/afrormosia/"
@@ -41,7 +40,7 @@ class WoodDataExtractorTest {
     @Test
     void whiteOakShrinkage_notBlank() {
         Document doc = assertDoesNotThrow(() -> WoodDataExtractor.createDocument(new File(
-                "src/main/resources/source-sites/wood-database/wood-pages/white-oak.html")));
+                "data/source-sites/wood-database/wood-pages/white-oak.html")));
         CombinedWoodData data = WoodDataExtractor.extractWoodData(BASIC_DATA, doc);
         assertThat(data.materialData().shrinkage())
                 .isNotBlank()
@@ -51,7 +50,7 @@ class WoodDataExtractorTest {
     @Test
     void merbauCommonNames_containsExpected() {
         Document doc = assertDoesNotThrow(() -> WoodDataExtractor.createDocument(new File(
-                "src/main/resources/source-sites/wood-database/wood-pages/merbau.html")));
+                "data/source-sites/wood-database/wood-pages/merbau.html")));
         CombinedWoodData data = WoodDataExtractor.extractWoodData(BASIC_DATA, doc);
         assertThat(data.metaData().commonNames())
                 .isNotEmpty()
@@ -61,7 +60,7 @@ class WoodDataExtractorTest {
     @Test
     void radiataPineCommonNames_containsExpected() {
         Document doc = assertDoesNotThrow(() -> WoodDataExtractor.createDocument(new File(
-                "src/main/resources/source-sites/wood-database/wood-pages/radiata-pine.html")));
+                "data/source-sites/wood-database/wood-pages/radiata-pine.html")));
         CombinedWoodData data = WoodDataExtractor.extractWoodData(BASIC_DATA, doc);
         assertThat(data.metaData().commonNames())
                 .isNotEmpty()

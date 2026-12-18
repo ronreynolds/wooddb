@@ -199,7 +199,7 @@ public class WoodDataExtractor {
     }
 
     public static void main(String[] args) throws IOException {
-        String                 basicWoodYaml        = "src/main/resources/source-sites/wood-database/basic-wood-data.yaml";
+        String                 basicWoodYaml        = "data/source-sites/wood-database/basic-wood-data.yaml";
         File                   basicWoodDataFile    = new File(basicWoodYaml);
         List<BasicWoodData>    basicWoodData        = BasicWoodData.loadYaml(basicWoodDataFile);
         List<CombinedWoodData> combinedWoodDataList = new ArrayList<>();
@@ -287,17 +287,17 @@ public class WoodDataExtractor {
 
     static String mapUrlToLocalFile(String url) {
         // pageUrl: "https://www.wood-database.com/cape-holly/"
-        // src/main/resources/source-sites/wood-database/wood-pages/cape-holly.html
+        // data/source-sites/wood-database/wood-pages/cape-holly.html
         Matcher mat = WOOD_DB_URL_PATTERN.matcher(url);
         if (mat.matches()) {
-            return "src/main/resources/source-sites/wood-database/wood-pages/" + mat.group(1) + ".html";
+            return "data/source-sites/wood-database/wood-pages/" + mat.group(1) + ".html";
         } else {
             throw new IllegalArgumentException("malformed url " + url);
         }
     }
 
     static String mapLocalFileToWoodDBUrl(String localFile) {
-        // src/main/resources/source-sites/wood-database/wood-pages/cape-holly.html -> https://www.wood-database.com/cape-holly/
+        // data/source-sites/wood-database/wood-pages/cape-holly.html -> https://www.wood-database.com/cape-holly/
         Matcher mat = WOOD_DB_LOCAL_FILE_PATTERN.matcher(localFile);
         if (mat.matches()) {
             return "https://www.wood-database.com/wp-content/uploads/" + mat.group(1);
