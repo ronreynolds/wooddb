@@ -12,6 +12,7 @@ java {
 
 repositories {
     mavenCentral()
+    mavenLocal()
 }
 
 fun DependencyHandlerScope.lombok() {
@@ -23,6 +24,7 @@ fun DependencyHandlerScope.lombok() {
 
 dependencies {
     implementation(libs.apache.commons.lang3)
+    implementation(libs.apache.dbcp2)
     implementation(libs.guava)
     implementation(libs.j2html)
     implementation(libs.jackson.core)
@@ -30,9 +32,12 @@ dependencies {
     implementation(libs.jackson.yaml) // YAMLFactory
     implementation(platform(libs.jdbi.bom))
     implementation(libs.jdbi.core)
+    implementation(libs.jdbi.mysql)
+    implementation(libs.jdbi.sqlobject)
     implementation(libs.jsoup)
     implementation(libs.mariadb.client)
     implementation(libs.slf4j.api)
+    implementation(libs.util.core)
 
     runtimeOnly(libs.slf4j.simple)
 
