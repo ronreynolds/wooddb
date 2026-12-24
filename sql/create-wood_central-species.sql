@@ -1,5 +1,4 @@
--- create all the tables in the wood_db; delete them if they already exist
-use wood_db;
+use wood_central;    -- these are part of the canonical table structure
 set default_storage_engine = InnoDB;
 
 -- nuke all the tables (easier than alter table in early days)

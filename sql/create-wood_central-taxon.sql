@@ -1,4 +1,4 @@
-use wood_db;    -- these are part of the canonical table structure
+use wood_central;    -- these are part of the canonical table structure
 set default_storage_engine = InnoDB;
 
 -- drop table species_common_name, common_name, taxon_synonym, taxon_species, taxon_genus, taxon_family;
