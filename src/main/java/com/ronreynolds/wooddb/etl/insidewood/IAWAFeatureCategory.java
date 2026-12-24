@@ -1,5 +1,7 @@
 package com.ronreynolds.wooddb.etl.insidewood;
 
+import com.ronreynolds.wooddb.model.insidewood.WoodType;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -70,7 +72,7 @@ public interface IAWAFeatureCategory {
         }
         HardwoodFeatureCategory(List<Integer> featureIds) {
             this.featureIds = featureIds;
-            IAWAFeatureMap.addFeatures(WoodType.ModernHardwood, this, featureIds);
+            IAWAFeatureMap.addFeatures(WoodType.Modern_Hardwood, this, featureIds);
         }
         final List<Integer> featureIds;
     }
@@ -126,15 +128,10 @@ public interface IAWAFeatureCategory {
         }
         SoftwoodFeatureCategory(List<Integer> featureIds) {
             this.featureIds = featureIds;
-            IAWAFeatureMap.addFeatures(WoodType.ModernSoftwood, this, featureIds);
+            IAWAFeatureMap.addFeatures(WoodType.Modern_Softwood, this, featureIds);
         }
 
         final List<Integer> featureIds;
-    }
-
-    public enum WoodType {
-        ModernSoftwood,
-        ModernHardwood;
     }
 
     /**
