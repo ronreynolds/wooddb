@@ -1,6 +1,7 @@
 package com.ronreynolds.wooddb.dataimporter;
 
 import com.ronreynolds.util.commandline.CommandLines;
+import com.ronreynolds.util.jdbi.DB;
 import com.ronreynolds.util.jdbi.JdbiUtils;
 import com.ronreynolds.wooddb.data.wooddatabase.CombinedWoodData;
 import lombok.extern.slf4j.Slf4j;
@@ -44,7 +45,7 @@ public class WoodDatabaseImporter {
         var  woodDataList         = CombinedWoodData.loadYaml(combinedWoodDataFile);
         log.info("loaded {} wood data records from {}", woodDataList.size(), combinedWoodDataFile.getAbsolutePath());
 
-        Jdbi jdbi = Jdbi.create(System.getenv("WOOD_DB_URL"), System.getenv("WOOD_DB_USER"), System.getenv("WOOD_DB_PASSWORD"));
+        Jdbi jdbi = DB.import_wooddatabase.getJdbi();
         log.info("connected to database");
 
         if (truncateBeforeImport) {
@@ -53,10 +54,8 @@ public class WoodDatabaseImporter {
         }
 
         try {
-            jdbi.useHandle(handle -> {
-                JdbiUtils.batchThis(handle, woodYamlImport::prepareBatchInsert, woodDataList, woodYamlImport::bindToBatch,
-                        null, maxBatchSize);
-            });
+            jdbi.useHandle(handle -> JdbiUtils.batchThis(
+                    handle, woodYamlImport::prepareBatchInsert, woodDataList, woodYamlImport::bindToBatch, null, maxBatchSize));
         } catch (Exception ex) {
             log.error("JDBI failure - {}", ex, ex);
         }
