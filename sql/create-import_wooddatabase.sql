@@ -1,4 +1,4 @@
-use wooddatabase_import_db;
+use import_wooddatabase;
 set default_storage_engine = InnoDB;
 
 -- these fields mirror the section names of most wooddatabase.com pages
@@ -47,7 +47,7 @@ create table if not exists wooddatabase_import (
 -- this table tracks the per-row import status
 create table if not exists row_import_status (
     importId int primary key comment 'references wooddatabase_import(importId)',
-    speciesId int comment "virtual FK - references wood_db.species(speciesId) but without constraint",
+    speciesId int comment "virtual FK - references wood_central.species(speciesId) but without constraint",
     status enum('pending', 'processing', 'complete', 'skipped', 'needs_review') default 'pending',
     errorMessage text comment 'non-null for records that failed to fully import',
     foreign key (importId) references wooddatabase_import(importId) on delete cascade
