@@ -1,9 +1,7 @@
 use import_insidewood;
 set default_storage_engine = InnoDB;
 
-drop table insidewood_import_feature;
-drop table iawa_feature;
-drop table insidewood_import;
+--drop table insidewood_import_feature, iawa_feature, insidewood_import;
 
 create table if not exists insidewood_import (
     import_id       int auto_increment primary key,

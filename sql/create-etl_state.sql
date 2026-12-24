@@ -1,9 +1,7 @@
 use etl_state;
 set default_storage_engine = InnoDB;
 
-drop table etl_queue;
-drop table etl_job;
-drop table etl_run;
+--drop table etl_queue, etl_job, etl_run;
 
 -- one record per ETL process run
 create table if not exists etl_run (
