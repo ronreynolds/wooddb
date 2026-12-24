@@ -1,4 +1,4 @@
-package com.ronreynolds.wooddb.data.enums;
+package com.ronreynolds.wooddb.model.enums;
 
 public enum VesselSize {
     small,
