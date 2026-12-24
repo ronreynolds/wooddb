@@ -1,6 +1,6 @@
-package com.ronreynolds.wooddb.model.enums;
+package com.ronreynolds.wooddb.model.canonical;
 
-public enum RayType {
+enum RayType {
     numerous,
     few,
     wide,
