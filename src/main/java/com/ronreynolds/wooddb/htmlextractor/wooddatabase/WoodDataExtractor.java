@@ -1,13 +1,16 @@
 package com.ronreynolds.wooddb.htmlextractor.wooddatabase;
 
+import com.ronreynolds.util.commandline.CommandLines;
 import com.ronreynolds.util.jsoup.JSoup;
+import com.ronreynolds.util.logging.LogContext;
+import com.ronreynolds.util.validation.Checker;
 import com.ronreynolds.wooddb.model.wooddatabase.BasicWoodData;
 import com.ronreynolds.wooddb.model.wooddatabase.CombinedWoodData;
 import com.ronreynolds.wooddb.model.wooddatabase.MaterialData;
 import com.ronreynolds.wooddb.model.wooddatabase.WoodAnatomy;
 import com.ronreynolds.wooddb.model.wooddatabase.WoodImages;
 import com.ronreynolds.wooddb.model.wooddatabase.WoodMetaData;
-import lombok.extern.slf4j.Slf4j;
+import lombok.CustomLog;
 import org.apache.commons.lang3.StringUtils;
 import org.jsoup.Jsoup;
 import org.jsoup.helper.ValidationException;
@@ -30,7 +33,7 @@ import java.util.stream.Stream;
 /**
  * extracts wood data from each wood-specific HTML page and writes it all as YAML back to disc
  */
-@Slf4j
+@CustomLog
 public class WoodDataExtractor {
     private static final Pattern TRIM_COMMA                 = Pattern.compile("\\s*,\\s*");
     private static final Pattern WOOD_DB_URL_PATTERN        = Pattern.compile("https://www.wood-database.com/(.*?)/");
@@ -199,25 +202,42 @@ public class WoodDataExtractor {
     }
 
     public static void main(String[] args) throws IOException {
-        String                 basicWoodYaml        = "data/source-sites/wood-database/basic-wood-data.yaml";
-        File                   basicWoodDataFile    = new File(basicWoodYaml);
+        CommandLines.argsToMap(args);
+        if (CommandLines.getOrDefault("--help", false)) {
+            System.out.println("""
+                    ARGS:
+                        --help - this list
+                        --input=<src.yaml> - basic page info source (default: data/source-sites/wood-database/basic-wood-data.yaml)
+                        --woodData=<tgt.yaml> - detailed wood data output file (default: data/combined-wood-data.yaml)
+                    """);
+        }
+        // basic page-url, image-url, binomial, common-name (stuff from the index page)
+        String basicWoodYaml     = CommandLines.getOrDefault("input", "data/source-sites/wood-database/basic-wood-data.yaml");
+        File   basicWoodDataFile = new File(basicWoodYaml);
+        Checker.state(basicWoodDataFile.exists(), "missing src file:%s", basicWoodYaml);
+
         List<BasicWoodData>    basicWoodData        = BasicWoodData.loadYaml(basicWoodDataFile);
         List<CombinedWoodData> combinedWoodDataList = new ArrayList<>();
 
         log.info("loaded info on {} basic woods from {}", basicWoodData.size(), basicWoodDataFile.getAbsolutePath());
 
+        // all wood pages have already been downloaded to local file so we process those files rather than fetch them again
         for (BasicWoodData woodData : basicWoodData) {
-            log.info("processing {}", woodData.pageUrl());
-            File woodDataHtmlFile = new File(mapUrlToLocalFile(woodData.pageUrl()));
-            if (!woodDataHtmlFile.exists()) {
-                log.warn("{} doesn't exist; skipping", woodDataHtmlFile.getAbsolutePath());
-                continue;
+            try (LogContext ignore = LogContext.ofPairs("wood.binomial", woodData.binomial())) {
+                log.info("processing {}", woodData.pageUrl());
+                File woodDataHtmlFile = new File(mapUrlToLocalFile(woodData.pageUrl()));
+                if (!woodDataHtmlFile.exists()) {
+                    log.warn("{} doesn't exist; skipping", woodDataHtmlFile.getAbsolutePath());
+                    continue;
+                }
+                combinedWoodDataList.add(extractWoodData(woodData, createDocument(woodDataHtmlFile)));
             }
-            combinedWoodDataList.add(extractWoodData(woodData, createDocument(woodDataHtmlFile)));
         }
 
-
-        File woodDataFile = new File("combined-wood-data.yaml");
+        File woodDataFile = new File(CommandLines.getOrDefault("woodData", "data/combined-wood-data.yaml"));
+        if (woodDataFile.exists()) {
+            log.info("overwriting {}", woodDataFile.getAbsolutePath());
+        }
         CombinedWoodData.storeYaml(woodDataFile, combinedWoodDataList);
         log.info("Done: {}", woodDataFile.getAbsolutePath());
     }
