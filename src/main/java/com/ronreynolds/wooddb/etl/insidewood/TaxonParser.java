@@ -7,13 +7,15 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 @Slf4j
 public class TaxonParser {
-    public record Taxon(Rank rank, String family, String genus, String epithet, List<String> commonNames, List<Taxon> synonyms) {
+    public record Taxon(Rank rank, String family, String genus, String epithet, List<String> commonNames, List<Taxon> synonyms,
+     String source) {
         enum Rank {
             Family, // all genera within the family
             Genus, // all species within the genus
@@ -24,6 +26,21 @@ public class TaxonParser {
             // ensure lists are never null
             commonNames = commonNames != null ? commonNames : List.of();// we don't add common names after the Taxon is created
             synonyms = synonyms != null ? synonyms : new ArrayList<>(); // needs to be a mutable list we can add to
+        }
+
+        /**
+         * compare Taxon without regard to common names or synonyms so we can deduplicate otherwise equivalent Taxon objects
+         */
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) return true;
+            if (!(obj instanceof Taxon other)) return false;
+            return rank == other.rank && family.equals(other.family) && genus.equals(other.genus) && epithet.equals(other.epithet);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(rank, family, genus, epithet); // keep consistent with equals
         }
     }
 
@@ -62,7 +79,7 @@ public class TaxonParser {
         return taxonList;
     }
 
-    private static Taxon parseSingleTaxon(String taxonString) {
+    private static Taxon parseSingleTaxon(final String taxonString) {
         Matcher mat = TAXON_PATTERN.matcher(taxonString.trim()
                 // these sometimes appear between genus and epithet; we don't care if the taxon is provisional or only close
                 .replace(" cf. ", " ")
@@ -98,6 +115,6 @@ public class TaxonParser {
             rank = Taxon.Rank.Genus;
             epithet = "";
         }
-        return new Taxon(rank, family, genus, epithet, commonNameList, null);
+        return new Taxon(rank, family, genus, epithet, commonNameList, null, taxonString);
     }
 }

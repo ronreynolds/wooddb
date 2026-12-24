@@ -22,17 +22,24 @@ class TaxonParserTest {
     void parsesBasicTaxa() {
         assertThat(TaxonParser.parseTaxon("JUGLANDACEAE Carya cathayensis Sarg."))
                 .singleElement()
-                .satisfies(taxon -> assertTaxon(taxon, Species, "JUGLANDACEAE", "Carya", "cathayensis"));
+                .satisfies(taxon -> assertTaxon(taxon, Species, "JUGLANDACEAE", "Carya", "cathayensis"))
+                .satisfies(taxon -> assertThat(taxon.source()).isEqualTo("JUGLANDACEAE Carya cathayensis Sarg."))
+        ;
 
         assertThat(TaxonParser.parseTaxon("JUGLANDACEAE Carya SPP. (TRUE HICKORY)"))
                 .singleElement()
-                .satisfies(taxon -> assertTaxon(taxon, Genus, "JUGLANDACEAE", "Carya", null, "TRUE HICKORY"));
+                .satisfies(taxon -> assertTaxon(taxon, Genus, "JUGLANDACEAE", "Carya", null, "TRUE HICKORY"))
+                .satisfies(taxon -> assertThat(taxon.source()).isEqualTo("JUGLANDACEAE Carya SPP. (TRUE HICKORY)"));
+        ;
 
         assertThat(TaxonParser.parseTaxon(
                 "ROSACEAE Cercocarpus ledifolius Nutt. (CURLLEAF MOUNTAIN MAHOGANY, MOUNTAIN MAHOGANY)"))
                 .singleElement()
                 .satisfies(taxon -> assertTaxon(taxon, Species, "ROSACEAE", "Cercocarpus", "ledifolius",
-                        "CURLLEAF MOUNTAIN MAHOGANY", "MOUNTAIN MAHOGANY"));
+                        "CURLLEAF MOUNTAIN MAHOGANY", "MOUNTAIN MAHOGANY"))
+                .satisfies(taxon -> assertThat(taxon.source()).isEqualTo(
+                        "ROSACEAE Cercocarpus ledifolius Nutt. (CURLLEAF MOUNTAIN MAHOGANY, MOUNTAIN MAHOGANY)"));
+        ;
     }
 
     @Test
@@ -60,6 +67,7 @@ class TaxonParserTest {
                 s -> assertThat(s).singleElement()
                         .satisfies(syn -> assertTaxon(syn, Species, "GENTIANACEAE", "Anthocleista", "zambesiaca")),
                 "FOREST BIG-LEAF", "FOREST FEVER TREE", "MUTUNGURU");
+        assertThat(taxonList.get(0)).hasSameHashCodeAs(taxonList.get(1));   // only differ by synonyms and common-names
     }
 
     @Test
@@ -113,6 +121,9 @@ class TaxonParserTest {
         assertTaxon(taxonList.get(2), Species, "RHAMNACEAE", "Frangula", "californica", // we don't store "subsp. ursina"
                 s -> assertThat(s).singleElement()
                         .satisfies(s0 -> assertTaxon(s0, Species, "RHAMNACEAE", "Rhamnus", "ursina")));
+        // these are all functionally equivalent (same rank, family, genus, and epithet)
+        assertThat(taxonList.get(0)).hasSameHashCodeAs(taxonList.get(1)).hasSameHashCodeAs(taxonList.get(2));
+        assertThat(taxonList.get(0)).isEqualTo(taxonList.get(1)).isEqualTo(taxonList.get(2));
     }
     @Test
     void parsesMultipleComplexTaxa_RUBIACEAE() {
