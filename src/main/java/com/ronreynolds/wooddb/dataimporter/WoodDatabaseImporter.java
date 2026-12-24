@@ -3,7 +3,7 @@ package com.ronreynolds.wooddb.dataimporter;
 import com.ronreynolds.util.commandline.CommandLines;
 import com.ronreynolds.util.jdbi.DB;
 import com.ronreynolds.util.jdbi.JdbiUtils;
-import com.ronreynolds.wooddb.data.wooddatabase.CombinedWoodData;
+import com.ronreynolds.wooddb.model.wooddatabase.CombinedWoodData;
 import lombok.extern.slf4j.Slf4j;
 import org.jdbi.v3.core.Jdbi;
 

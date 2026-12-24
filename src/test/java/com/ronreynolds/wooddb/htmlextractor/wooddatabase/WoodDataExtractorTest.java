@@ -1,7 +1,7 @@
 package com.ronreynolds.wooddb.htmlextractor.wooddatabase;
 
-import com.ronreynolds.wooddb.data.wooddatabase.BasicWoodData;
-import com.ronreynolds.wooddb.data.wooddatabase.CombinedWoodData;
+import com.ronreynolds.wooddb.model.wooddatabase.BasicWoodData;
+import com.ronreynolds.wooddb.model.wooddatabase.CombinedWoodData;
 import lombok.extern.slf4j.Slf4j;
 import org.jsoup.nodes.Document;
 import org.junit.jupiter.api.Test;

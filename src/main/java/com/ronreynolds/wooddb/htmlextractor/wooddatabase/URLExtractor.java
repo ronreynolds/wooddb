@@ -1,6 +1,6 @@
 package com.ronreynolds.wooddb.htmlextractor.wooddatabase;
 
-import com.ronreynolds.wooddb.data.wooddatabase.BasicWoodData;
+import com.ronreynolds.wooddb.model.wooddatabase.BasicWoodData;
 import lombok.extern.slf4j.Slf4j;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;

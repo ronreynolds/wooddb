@@ -1,12 +1,12 @@
 package com.ronreynolds.wooddb.htmlextractor.wooddatabase;
 
 import com.ronreynolds.util.jsoup.JSoup;
-import com.ronreynolds.wooddb.data.wooddatabase.BasicWoodData;
-import com.ronreynolds.wooddb.data.wooddatabase.CombinedWoodData;
-import com.ronreynolds.wooddb.data.wooddatabase.MaterialData;
-import com.ronreynolds.wooddb.data.wooddatabase.WoodAnatomy;
-import com.ronreynolds.wooddb.data.wooddatabase.WoodImages;
-import com.ronreynolds.wooddb.data.wooddatabase.WoodMetaData;
+import com.ronreynolds.wooddb.model.wooddatabase.BasicWoodData;
+import com.ronreynolds.wooddb.model.wooddatabase.CombinedWoodData;
+import com.ronreynolds.wooddb.model.wooddatabase.MaterialData;
+import com.ronreynolds.wooddb.model.wooddatabase.WoodAnatomy;
+import com.ronreynolds.wooddb.model.wooddatabase.WoodImages;
+import com.ronreynolds.wooddb.model.wooddatabase.WoodMetaData;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.jsoup.Jsoup;
