@@ -2,8 +2,7 @@ package com.ronreynolds.wooddb.database.wooddatabase;
 
 import com.ronreynolds.util.commandline.CommandLines;
 import com.ronreynolds.util.jackson.ObjectMappers;
-import com.ronreynolds.util.string.Latin1;
-import com.ronreynolds.wooddb.data.insidewood.InsideWoodRecord;
+import com.ronreynolds.util.strings.Latin1;
 import com.ronreynolds.wooddb.data.wooddatabase.CombinedWoodData;
 import com.ronreynolds.wooddb.database.TableMetadata;
 import lombok.extern.slf4j.Slf4j;
@@ -12,7 +11,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * schema info about all tables in the wood_db
+ * schema info about all tables in the wood_central
  */
 @Slf4j
 public class DbTables {
