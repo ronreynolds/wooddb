@@ -11,8 +11,8 @@ java {
 }
 
 repositories {
+    mavenLocal()    // MUST come before mavenCentral (IntelliJ bug)
     mavenCentral()
-    mavenLocal()
 }
 
 fun DependencyHandlerScope.lombok() {
@@ -39,7 +39,7 @@ dependencies {
     implementation(libs.slf4j.api)
     implementation(libs.util.core)
 
-    runtimeOnly(libs.slf4j.simple)
+    runtimeOnly(libs.logback.classic)
 
     // Lombok dependencies
     lombok()
