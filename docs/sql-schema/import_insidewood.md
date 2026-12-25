@@ -1,4 +1,5 @@
 # current as of 2026-12-23
+## SQL
 ```sql
 create table if not exists insidewood_import (
     import_id       int auto_increment primary key,
@@ -26,7 +27,7 @@ create table if not exists insidewood_import_feature (
     foreign key (feature_id) references iawa_feature(feature_id) on delete cascade
 );
 ```
-
+## ERD
 ```mermaid
 erDiagram
 direction TB
