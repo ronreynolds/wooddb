@@ -10,6 +10,7 @@
         </encoder>
     </appender>
 
+    <logger name="org.mariadb.jdbc.client.impl.StandardClient" level="INFO" additivity="false"/>
     <root>
         <appender-ref ref="console"/>
     </root>
