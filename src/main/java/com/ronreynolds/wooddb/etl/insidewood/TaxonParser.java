@@ -1,7 +1,7 @@
 package com.ronreynolds.wooddb.etl.insidewood;
 
-
 import com.google.common.base.Preconditions;
+import com.ronreynolds.wooddb.database.dto.wood_central.taxon.Taxon.TaxonRank;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
@@ -14,14 +14,9 @@ import java.util.stream.Stream;
 
 @Slf4j
 public class TaxonParser {
-    public record Taxon(Rank rank, String family, String genus, String epithet, List<String> commonNames, List<Taxon> synonyms,
-     String source) {
-        enum Rank {
-            Family, // all genera within the family
-            Genus, // all species within the genus
-            SpeciesUnknown, // an unknown single species within the genus
-            Species, // a specific species within the genus
-        }
+    public record Taxon(TaxonRank rank, String family, String subFamily, String genus, String epithet, List<String> commonNames,
+                        List<Taxon> synonyms,
+                        String source) {
         public Taxon {
             // ensure lists are never null
             commonNames = commonNames != null ? commonNames : List.of();// we don't add common names after the Taxon is created
@@ -35,19 +30,23 @@ public class TaxonParser {
         public boolean equals(Object obj) {
             if (this == obj) return true;
             if (!(obj instanceof Taxon other)) return false;
-            return rank == other.rank && family.equals(other.family) && genus.equals(other.genus) && epithet.equals(other.epithet);
+            return rank == other.rank
+                    && Objects.equals(family, other.family)
+                    && Objects.equals(subFamily, other.subFamily)
+                    && Objects.equals(genus, other.genus)
+                    && Objects.equals(epithet, other.epithet);
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(rank, family, genus, epithet); // keep consistent with equals
+            return Objects.hash(rank, family, subFamily, genus, epithet); // keep consistent with equals
         }
     }
 
     private static final Pattern PIPE_SPLITTER            = Pattern.compile("\\|");
     private static final Pattern COMMA_SPLITTER           = Pattern.compile(",");
-    // family genus epithet [author+common-names]
-    private static final Pattern TAXON_PATTERN            = Pattern.compile("^(\\S+) (\\S+) (\\S+)(.*)$");
+    // family [subfamily] genus epithet [author+common-names...]
+    private static final Pattern TAXON_PATTERN            = Pattern.compile("^([A-Z]+) (?:([A-Z]+) )?(\\S+) (\\S+)(.*)$");
     // [author and other stuff][(common-names)]
     private static final Pattern AUTHOR_AND_NAMES_PATTERN = Pattern.compile("^.*\\((.*)\\)$"); // only capture common names
 
@@ -89,12 +88,14 @@ public class TaxonParser {
         Preconditions.checkArgument(mat.matches(), "invalid taxon string '%s'", taxonString);
 
         String       family         = mat.group(1);
-        String       genus          = mat.group(2);
-        String       epithet        = mat.group(3);
+        String       subFamily      = mat.group(2);
+        String       genus          = mat.group(3);
+        String       epithet        = mat.group(4);
         List<String> commonNameList = null;
-        if (mat.groupCount() > 3) {
-            // if there are bits after the family, genus, and epithet parse out any common-names (if any)
-            String authorsAndNames = mat.group(4);
+
+        // if there are bits after the family, subfamily, genus, and epithet parse out any common-names (if any)
+        if (mat.groupCount() > 4) {
+            String authorsAndNames = mat.group(5);
             // common names are ALWAYS the last bit of the taxon, wrapped in ()s
             if (authorsAndNames.endsWith(")")) {
                 mat = AUTHOR_AND_NAMES_PATTERN.matcher(authorsAndNames);
@@ -107,14 +108,14 @@ public class TaxonParser {
                 }
             }
         }
-        Taxon.Rank rank = Taxon.Rank.Species;
+        TaxonRank rank = TaxonRank.species;
         if ("sp.".equalsIgnoreCase(epithet)) {
-            rank = Taxon.Rank.SpeciesUnknown;
+            rank = TaxonRank.species_unknown;
             epithet = "";
         } else if ("spp.".equalsIgnoreCase(epithet)) {
-            rank = Taxon.Rank.Genus;
+            rank = TaxonRank.genus;
             epithet = "";
         }
-        return new Taxon(rank, family, genus, epithet, commonNameList, null, taxonString);
+        return new Taxon(rank, family, subFamily, genus, epithet, commonNameList, null, taxonString);
     }
 }
