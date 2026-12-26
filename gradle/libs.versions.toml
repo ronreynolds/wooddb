@@ -1,19 +1,19 @@
 [versions]
-apacheDbcp2 = "2.14.0"  # 2026-12
+apacheDbcp2 = "2.14.0"      # 2026-12
 assertJ = "3.24.2"
-commonsLang = "3.22.0"  # 2026-11
-guava = "33.8.0-jre"    # 2026-11
-j2html = "1.6.0"        # 2022-06
-jackson = "2.18.3"      # 2025-03
+commonsLang = "3.22.0"      # 2026-11
+guava = "33.8.0-jre"        # 2026-11
+j2html = "1.6.0"            # 2022-06
+jackson = "2.18.3"          # 2025-03
 jdbi = "3.55.0"
 jsoup = "1.23.1"
 jUnitJupiter = "5.10.2"
 jUnitLauncher = "1.11.4"
-logback = "1.5.17"      # 2025-02-25
+logback = "1.5.17"          # 2025-02-25
 lombok = "1.18.32"
 mariadb = "4.0.0"
-slf4j = "2.0.20"        # 2026-09 (jdbi requires 2.0+)
-utilCore = "2.0.3-SNAPSHOT"      # 2026-12-21
+slf4j = "2.0.20"            # 2026-09 (jdbi requires 2.0+)
+utilCore = "2.0.3-SNAPSHOT" # 2026-12-24
 
 [libraries]
 assertj-core = { group = "org.assertj", name = "assertj-core", version.ref = "assertJ" }
