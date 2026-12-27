@@ -18,7 +18,8 @@ public interface ImportWoodDatabaseDao {
     @SqlUpdate("truncate table wooddatabase_import")
     void truncateImportTable();
 
-    @SqlBatch("insert into wooddatabase_import (" +
+    // we use "insert ignore" because woodDatabaseUrl has a unique constraint on it to prevent dupes
+    @SqlBatch("insert ignore into wooddatabase_import (" +
             "latinBinomial, woodDatabaseUrl, imageUrl, commonName, binomial, commonNamesJson, distribution, treeSize, " +
             "colorAndAppearance, grainAndTexture, rotResistance, workability, odor, allergiesAndToxicity, " +
             "pricingAndAvailability, sustainability, commonUses, comments, endGrainImage, endGrain10xImage, edgeGrainImage, " +
