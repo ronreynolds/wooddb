@@ -2,7 +2,7 @@
   <configuration default="false" name="WoodDbImporter" type="Application" factoryName="Application">
     <option name="MAIN_CLASS_NAME" value="com.ronreynolds.wooddb.dataimporter.WoodDatabaseImporter" />
     <module name="wooddb.main" />
-    <option name="PROGRAM_PARAMETERS" value="--truncate --batchSize=50 --logSizes=false" />
+    <option name="PROGRAM_PARAMETERS" value="--truncate --woodData=data/combined-wood-data.yaml" />
     <method v="2">
       <option name="Make" enabled="true" />
     </method>
