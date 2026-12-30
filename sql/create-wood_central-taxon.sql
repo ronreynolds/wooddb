@@ -1,7 +1,7 @@
 use wood_central;    -- these are part of the canonical table structure
 set default_storage_engine = InnoDB;
 
-drop table species_taxon, taxon_source, taxon_alias, taxon, taxon_epithet, taxon_genus, taxon_subfamily, taxon_family;
+-- drop table species_taxon, taxon_source, taxon_alias, taxon, taxon_epithet, taxon_genus, taxon_subfamily, taxon_family;
 
 -- taxonomy hierarchy
 create table if not exists taxon_family (
