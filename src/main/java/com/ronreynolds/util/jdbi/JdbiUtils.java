@@ -8,42 +8,40 @@ import java.util.Collection;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.stream.IntStream;
 
 @Slf4j
 public class JdbiUtils {
+    public static long nonZeroCount(int[] intArray) {
+        return IntStream.of(intArray).filter(v -> v != 0).count();
+    }
+
     /**
      * utility method for consistent handling of batches
-     * <p>
-     * USAGE:<code>
-     * Jdbi jdbi = Jdbi.create(url, user, password);
-     * jdbi.useHandle(handle -> {
-     * JdbiUtils.batchThis(
-     * handle,
-     * DbTables.woodYamlImport::prepareBatchInsert,
-     * DbTables.woodYamlImport::bindToBatch,
-     * woodDataList,
-     * });
+     * USAGE:
+     * <code>
+     * jdbi.useHandle(handle -> JdbiUtils.batchThis(
+     * handle, woodYamlImport::prepareBatchInsert, woodDataList, woodYamlImport::bindToBatch, null, maxBatchSize));
      * </code>
-     * </p>
      *
-     * @param connection - the Jdbi connection
-     * @param batchFactory - creates the PreparedBatch given the connection
-     * @param records - the records to be bound to the batch
-     * @param binder - binds each record's fields to the PreparedBatch
+     * @param handle          - the Jdbi object
+     * @param batchFactory    - creates the PreparedBatch given the connection
+     * @param records         - the records to be bound to the batch
+     * @param binder          - binds each record's fields to the PreparedBatch
      * @param resultsConsumer - optional callback to receive the results of PreparedBatch.execute
-     * @param maxBatchSize - the max size for a batch
-     * @param <DataT> - the type of the records passed in (and around)
+     * @param maxBatchSize    - the max size for a batch
+     * @param <DataT>         - the type of the records passed in (and around)
      */
-    public static <DataT> void batchThis(Handle connection,
+    public static <DataT> void batchThis(Handle handle,
                                          Function<Handle, PreparedBatch> batchFactory,
                                          Collection<DataT> records,
                                          BiConsumer<PreparedBatch, DataT> binder,
                                          Consumer<int[]> resultsConsumer,
                                          int maxBatchSize) {
         log.info("starting transaction");
-        connection.begin(); // start a transaction for this batch
+        handle.begin(); // start a transaction for this batch
         try {
-            PreparedBatch batch     = batchFactory.apply(connection);
+            PreparedBatch batch     = batchFactory.apply(handle);
             int           batchSize = 0;
             for (DataT record : records) {
                 binder.accept(batch, record);
@@ -65,10 +63,10 @@ public class JdbiUtils {
                 }
             }
             log.info("committing transaction");
-            connection.commit();
+            handle.commit();
         } catch (Exception fail) {
             log.error("rolling back transaction due to {}", fail, fail);
-            connection.rollback();
+            handle.rollback();
             throw fail;
         }
     }
